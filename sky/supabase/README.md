@@ -343,6 +343,21 @@ shows `completed`, and `<serverName>/wals/` and `<serverName>/base/` appear
 in the bucket.
 
 Enabling backups restarts each instance once (the plugin sidecar is injected).
+On a running cluster, do it in two steps, with `instances` >= 2 for the
+duration:
+
+1. `cnpg.backup.enabled: true` with `cnpg.backup.walArchiver: false`: the
+   sidecar is injected and CNPG rolls it out with a switchover (a few seconds of
+   rejected writes). No WAL is archived yet, and no ScheduledBackup exists.
+2. `walArchiver: true` (the default): no restart, archiving starts, and the
+   ScheduledBackup is created and takes its immediate first backup.
+
+With `walArchiver: true` from the start, CNPG restarts the primary **in place**
+instead of switching over (it can't demote a primary that lacks the archiver
+sidecar, cloudnative-pg#10981): about 3.5 min of write outage in the sandbox,
+waiting for pooled connections to close. Its immediate first backup also fails,
+because the ScheduledBackup exists before the Cluster has the plugin.
+
 Alert on the `ContinuousArchiving` condition going `False`
 (`ContinuousArchivingFailing`), not on `pg_stat_archiver.failed_count > 0`: a
 few failures at every pod start, before the sidecar is ready, are normal and

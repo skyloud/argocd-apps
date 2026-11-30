@@ -252,6 +252,11 @@ cnpg:
     # Bucket folder this cluster archives into. Empty = cluster name. Change it
     # after every restore (see cnpg.bootstrap.recovery.serverName).
     serverName: ""
+    # false = the plugin and its sidecar are added, but WAL is not archived yet.
+    # Turning backups on for a running cluster in two steps (false, then true)
+    # lets CNPG roll the sidecar out with a switchover: with true from the
+    # start, it restarts the primary in place (cloudnative-pg#10981).
+    walArchiver: true
     # CNPG cron, 6 fields (seconds first). Empty = no ScheduledBackup (WAL
     # archiving only, which is NOT restorable without a base backup).
     schedule: "0 0 2 * * *"

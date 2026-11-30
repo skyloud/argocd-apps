@@ -191,7 +191,7 @@ spec:
   plugins:
     - name: barman-cloud.cloudnative-pg.io
       enabled: true
-      isWALArchiver: true
+      isWALArchiver: {{ .Values.cnpg.backup.walArchiver }}
       parameters:
         barmanObjectName: {{ include "supabase.backupObjectName" . | quote }}
         serverName: {{ include "supabase.backupServerName" . | quote }}

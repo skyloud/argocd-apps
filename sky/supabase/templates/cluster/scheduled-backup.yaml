@@ -1,9 +1,11 @@
 {{- /*
 Scheduled base backups through the barman-cloud plugin. WAL archiving alone
 cannot be restored: recovery always starts from a base backup, then replays
-WAL. `immediate` takes the first one as soon as this is created.
+WAL. `immediate` takes the first one as soon as this is created. Not rendered
+while walArchiver is false: a base backup without archived WAL is not
+restorable.
 */}}
-{{- if and .Values.cnpg.enabled .Values.cnpg.backup.enabled .Values.cnpg.backup.schedule }}
+{{- if and .Values.cnpg.enabled .Values.cnpg.backup.enabled .Values.cnpg.backup.walArchiver .Values.cnpg.backup.schedule }}
 {{- $name := include "supabase.cnpgClusterName" . }}
 apiVersion: {{ .Values.cnpg.apiVersion }}
 kind: ScheduledBackup
