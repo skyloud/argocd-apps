@@ -316,6 +316,103 @@ Two things to decide before enabling, rather than after:
   Often exactly what an audit wants — but only turn it on if that destination
   is treated as holding sensitive data.
 
+## Backups & restore (Barman Cloud)
+
+Off by default. When on, CNPG archives every WAL segment and takes scheduled
+base backups to S3 through the barman-cloud CNPG-I plugin.
+
+**Prerequisites** (not in this chart): cert-manager, the CNPG operator >= 1.30 (required by plugin v0.16)
+(`cloudnative-pg/cloudnative-pg`) and the plugin (`cloudnative-pg/plugin-barman-cloud`)
+deployed in the **operator's namespace**, and write access to the bucket for the
+Cluster's service account (named after the Cluster, e.g. `supabase-postgres`)
+via EKS Pod Identity / IRSA, or a credentials Secret.
+
+```yaml
+cnpg:
+  backup:
+    enabled: true
+    schedule: "0 0 2 * * *"            # 6 fields, seconds first
+    objectStore:
+      destinationPath: s3://my-bucket/  # chart creates ObjectStore <cluster>-backup
+      retentionPolicy: 30d
+      # credentialsSecret: s3-creds     # else inheritFromIAMRole
+```
+
+Check: the Cluster condition `ContinuousArchiving=True`, `kubectl get backups`
+shows `completed`, and `<serverName>/wals/` and `<serverName>/base/` appear
+in the bucket.
+
+Enabling backups restarts each instance once (the plugin sidecar is injected).
+On a running cluster, do it in two steps, with `instances` >= 2 for the
+duration:
+
+1. `cnpg.backup.enabled: true` with `cnpg.backup.walArchiver: false`: the
+   sidecar is injected and CNPG rolls it out with a switchover (a few seconds of
+   rejected writes). No WAL is archived yet, and no ScheduledBackup exists.
+2. `walArchiver: true` (the default): no restart, archiving starts, and the
+   ScheduledBackup is created and takes its immediate first backup.
+
+With `walArchiver: true` from the start, CNPG restarts the primary **in place**
+instead of switching over (it can't demote a primary that lacks the archiver
+sidecar, cloudnative-pg#10981): about 3.5 min of write outage in the sandbox,
+waiting for pooled connections to close. Its immediate first backup also fails,
+because the ScheduledBackup exists before the Cluster has the plugin.
+
+Alert on the `ContinuousArchiving` condition going `False`
+(`ContinuousArchivingFailing`), not on `pg_stat_archiver.failed_count > 0`: a
+few failures at every pod start, before the sidecar is ready, are normal and
+retried. With CNPG >= 1.30, enabling `cnpg.walStorage` on a running cluster also
+works (one restart, `pg_wal` moved to the new volume), no rebuild needed.
+
+### Restore
+
+CNPG never restores in place: a restore **creates a new cluster** from a base
+backup and replays WAL up to the target.
+
+```yaml
+cnpg:
+  bootstrap:
+    mode: recovery
+    recovery:
+      serverName: supabase-postgres          # folder to restore FROM
+      targetTime: "2026-11-17T09:30:00Z"     # optional; omit = latest
+  backup:
+    enabled: true
+    serverName: supabase-postgres-r1         # NEW folder to archive TO
+```
+
+The chart fails to render if both server names are equal (CNPG would refuse a
+non-empty WAL archive). `serverName` must be the folder the cluster **currently**
+archives into (see its `plugins[].parameters.serverName`), not the original one.
+
+Order under ArgoCD auto-sync (tested; the other orders lose data or restore an
+empty cluster):
+
+1. Optionally `SELECT pg_switch_wal();` so the last writes are archived.
+2. **Pause auto-sync** on the Application (remove `spec.syncPolicy.automated`).
+   Do *not* push the new values first: the running cluster would immediately
+   switch its archive to the new `serverName`, so the restore source misses the
+   last WAL, and the new folder is no longer empty for the restored cluster.
+   Deleting with auto-sync on recreates an empty `initdb` cluster instead.
+3. Delete the Cluster, then its PVCs (`-l cnpg.io/cluster=<name>`).
+4. Apply the recovery values and re-enable auto-sync (the Terraform module does
+   both): ArgoCD recreates the Cluster in recovery mode.
+5. Restart the app Deployments (auth, rest, storage, realtime, pgdog): their
+   pooled connections point at the old instance and fail their first request.
+
+Keep the cluster name unchanged (its credentials Secrets are named after it);
+only `serverName` moves. Leave `mode: recovery` in place afterwards: bootstrap
+is only read at creation. `files/supabase-init/` does not run on a restore (the
+schema comes from the backup); the migrations Job does, so it must stay
+idempotent.
+
+Measured on a 1-instance sandbox (160 MB): point-in-time restore into a new
+cluster ~1.5 min; in-place restore ~2 min of write outage after the old pod
+stops. Stopping an instance takes up to `smartShutdownTimeout` (CNPG default
+180 s) while clients stay connected, so expect ~3 min of downtime for every
+planned restart of a single-instance cluster (operator upgrade, enabling
+backups, adding walStorage).
+
 ## Known limitations
 
 - **Storage local-disk backend** (`storage.s3.enabled: false`, the default)

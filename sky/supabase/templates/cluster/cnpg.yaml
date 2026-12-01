@@ -39,6 +39,7 @@ spec:
   {{- end }}
   instances: {{ .Values.cnpg.instances }}
   primaryUpdateMethod: {{ .Values.cnpg.primaryUpdateMethod | default "switchover" }}
+  enablePDB: {{ .Values.cnpg.enablePDB }}
   enableSuperuserAccess: {{ .Values.cnpg.enableSuperuserAccess }}
   {{- with .Values.cnpg.superuserSecret.name }}
   superuserSecret:
@@ -59,6 +60,8 @@ spec:
   latter wins if both are set; usually you only need to set the former —
   every consuming service already reads it as the "app" credentials).
   */}}
+  {{- $mode := .Values.cnpg.bootstrap.mode | default "initdb" }}
+  {{- if eq $mode "initdb" }}
   bootstrap:
     initdb:
       database: {{ include "supabase.dbName" . | quote }}
@@ -67,6 +70,41 @@ spec:
       secret:
         name: {{ . | quote }}
       {{- end }}
+  {{- else if eq $mode "recovery" }}
+  {{- /*
+  Rebuild from a Barman Cloud backup. CNPG never restores in place: this only
+  applies when the Cluster is created. The restored cluster must archive into
+  a different serverName than the one it reads from, or CNPG refuses to start
+  (non-empty WAL archive) — checked here so it fails at render time.
+  */}}
+  {{- $rec := .Values.cnpg.bootstrap.recovery }}
+  {{- $source := required "cnpg.bootstrap.recovery.serverName is required when cnpg.bootstrap.mode=recovery" $rec.serverName }}
+  {{- if and .Values.cnpg.backup.enabled (eq $source (include "supabase.backupServerName" .)) }}
+  {{- fail (printf "cnpg.bootstrap.recovery.serverName and cnpg.backup.serverName are both %q: set cnpg.backup.serverName to a new folder for the restored cluster" $source) }}
+  {{- end }}
+  bootstrap:
+    recovery:
+      source: origin
+      database: {{ include "supabase.dbName" . | quote }}
+      owner: "app"
+      {{- with $appSecret }}
+      secret:
+        name: {{ . | quote }}
+      {{- end }}
+      {{- with $rec.targetTime }}
+      recoveryTarget:
+        targetTime: {{ . | quote }}
+      {{- end }}
+  externalClusters:
+    - name: origin
+      plugin:
+        name: barman-cloud.cloudnative-pg.io
+        parameters:
+          barmanObjectName: {{ default (include "supabase.backupObjectName" .) $rec.objectName | quote }}
+          serverName: {{ $source | quote }}
+  {{- else }}
+  {{- fail (printf "cnpg.bootstrap.mode must be initdb or recovery, got %q" $mode) }}
+  {{- end }}
 
   {{- /*
   CNPG only reads bootstrap.initdb.secret ONCE, at initdb. Without this,
@@ -138,9 +176,10 @@ spec:
   # Separer les deux borne le rayon d'action : une derive cote donnees ne peut
   # plus empecher le demarrage, et inversement.
   #
-  # ⚠️ A DECIDER A LA CREATION DU CLUSTER. Ajouter walStorage a un cluster en
-  # service impose de reconstruire chaque instance (un PVC ne se redimensionne
-  # pas a la baisse et ne se scinde pas). Le mettre des le depart ne coute rien.
+  # Avec CNPG >= 1.30, l'ajouter a un cluster en service fonctionne : un
+  # redemarrage par instance, pg_wal deplace sur le nouveau volume (teste en
+  # sandbox le 2026-11-19). Avant 1.30 il fallait reconstruire chaque instance.
+  # Le mettre des la creation evite ce redemarrage.
   walStorage:
     size: {{ .Values.cnpg.walStorage.size }}
     {{- with (default .Values.cnpg.storage.storageClass .Values.cnpg.walStorage.storageClass) }}
@@ -152,9 +191,10 @@ spec:
   plugins:
     - name: barman-cloud.cloudnative-pg.io
       enabled: true
-      isWALArchiver: true
+      isWALArchiver: {{ .Values.cnpg.backup.walArchiver }}
       parameters:
-        barmanObjectName: {{ required "cnpg.backup.objectName is required when cnpg.backup.enabled=true" .Values.cnpg.backup.objectName | quote }}
+        barmanObjectName: {{ include "supabase.backupObjectName" . | quote }}
+        serverName: {{ include "supabase.backupServerName" . | quote }}
   {{- end }}
 
   monitoring:
