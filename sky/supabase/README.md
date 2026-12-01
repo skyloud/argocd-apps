@@ -321,7 +321,7 @@ Two things to decide before enabling, rather than after:
 Off by default. When on, CNPG archives every WAL segment and takes scheduled
 base backups to S3 through the barman-cloud CNPG-I plugin.
 
-**Prerequisites** (not in this chart): cert-manager, the CNPG operator >= 1.26
+**Prerequisites** (not in this chart): cert-manager, the CNPG operator >= 1.30 (required by plugin v0.16)
 (`cloudnative-pg/cloudnative-pg`) and the plugin (`cloudnative-pg/plugin-barman-cloud`)
 deployed in the **operator's namespace**, and write access to the bucket for the
 Cluster's service account (named after the Cluster, e.g. `supabase-postgres`)
