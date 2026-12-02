@@ -63,6 +63,16 @@
       }
     },
     {
+      "description": "AWS Load Balancer Controller capped below 3.7.0: 3.7.x needs ec2:ValidateSecurityGroupQuotasForInterface in the controller policy, and 3.7.0 breaks ALB mTLS listeners (fixed in 3.7.1). Lift with #72",
+      "matchManagers": [
+        "helmv3"
+      ],
+      "matchPackageNames": [
+        "aws-load-balancer-controller"
+      ],
+      "allowedVersions": "<3.7.0"
+    },
+    {
       "description": "OCI charts are looked up as docker tags, keep helm ranges valid",
       "matchManagers": [
         "helmv3"
