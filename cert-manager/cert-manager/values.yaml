@@ -22,6 +22,7 @@ app:
             regex: app
             targetLabel: job
             replacement: cert-manager
+            action: replace
   config:
     # Needs the Gateway API CRDs. Set to false when defaultIssuer.gateway is unused
     # and no Gateway uses cert-manager annotations.
