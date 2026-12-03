@@ -14,6 +14,14 @@ app:
     enabled: true
     servicemonitor:
       enabled: true
+      # The job comes from app.kubernetes.io/name, "app" for the controller under our alias:
+      # restore the upstream job name (cainjector and webhook are unchanged).
+      endpointAdditionalProperties:
+        relabelings:
+          - sourceLabels: [__meta_kubernetes_service_label_app_kubernetes_io_name]
+            regex: app
+            targetLabel: job
+            replacement: cert-manager
   config:
     # Needs the Gateway API CRDs. Set to false when defaultIssuer.gateway is unused
     # and no Gateway uses cert-manager annotations.
