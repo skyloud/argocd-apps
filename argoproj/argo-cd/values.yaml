@@ -1,5 +1,9 @@
 app:
   global:
+    # Chart 9.7.1 is the last 9.x and ships v3.4.4; 3.4 patches only land in chart 10.x (Argo CD 3.5+, Helm 4).
+    # Same CRDs as v3.4.4. Remove when moving to chart 10.x.
+    image:
+      tag: v3.4.16
     networkPolicy:
       create: true
       defaultDenyIngress: true
