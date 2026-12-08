@@ -8,7 +8,10 @@ metadata:
     {{- include "karpenter.labels" $ | nindent 4 }}
 spec:
   kubelet:
+    {{- /* Bottlerocket doesn't apply podsPerCore: Karpenter 1.15 rejects the node class */}}
+    {{- if ne (lower (default $.Values.defaultAMIFamily $nc.amiFamily)) "bottlerocket" }}
     podsPerCore: {{ default 25 $nc.podsPerCore }}
+    {{- end }}
     maxPods: {{ default 110 $nc.maxPods }}
     systemReserved:
       cpu: {{ if $nc.systemReserved }}{{ $nc.systemReserved.cpu | default "100m" }}{{ else }}100m{{ end }}
