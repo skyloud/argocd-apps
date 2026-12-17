@@ -102,24 +102,6 @@
       "groupSlug": "all-minor-patch",
       "automerge": true,
       "automergeType": "branch"
-    },
-    {
-      "description": "GitLab chart: bump the range on every update (with replace, in-range patches never republish the wrapper). Patches stay auto-merged chore(deps) commits, so wrapper patches that Argo CD picks up with a ~X.Y.0 target revision",
-      "matchFileNames": [
-        "gitlab/gitlab/**"
-      ],
-      "rangeStrategy": "bump"
-    },
-    {
-      "description": "GitLab chart minors run database migrations and have required upgrade stops: no auto-merge, and a feat commit so the wrapper takes a minor version that a ~X.Y.0 target revision does not follow",
-      "matchFileNames": [
-        "gitlab/gitlab/**"
-      ],
-      "matchUpdateTypes": [
-        "minor"
-      ],
-      "automerge": false,
-      "commitMessagePrefix": "feat(deps):"
     }
   ]
 }
