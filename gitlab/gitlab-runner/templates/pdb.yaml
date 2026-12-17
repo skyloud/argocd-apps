@@ -1,0 +1,13 @@
+{{- /* Keeps the runner manager from being evicted while jobs run (pods labelled eviction-protection-pdb=true). */}}
+{{- if .Values.evictionProtectionPdb.enabled }}
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ .Release.Name }}-eviction-protection
+  namespace: {{ .Release.Namespace }}
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      eviction-protection-pdb: "true"
+{{- end }}
