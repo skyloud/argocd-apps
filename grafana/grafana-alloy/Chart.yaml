@@ -9,12 +9,12 @@ dependencies:
     alias: app
     condition: app.enabled
   - name: alloy
-    version: ~1.4.0
+    version: ~1.16.0
     repository: "https://grafana.github.io/helm-charts"
     alias: logs
     condition: logs.enabled
   - name: alloy
-    version: ~1.4.0
+    version: ~1.16.0
     repository: "https://grafana.github.io/helm-charts"
     alias: metrics
     condition: metrics.enabled
