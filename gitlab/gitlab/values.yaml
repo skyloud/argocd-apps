@@ -21,12 +21,3 @@ externalSecrets:
   refreshInterval: 1h
   syncWave: "-2"
   items: []
-
-# TargetGroupBindings rendered by this wrapper (templates/target-group-bindings.yaml), e.g.
-#   https:
-#     namespace: traefik            # the Service's namespace
-#     targetGroupARN: arn:aws:elasticloadbalancing:...
-#     targetType: instance          # instance | ip
-#     serviceRef: {name: traefik, port: 80}
-#     networking: {ingress: [{from: [{securityGroup: {groupID: sg-...}}], ports: [{port: 30080}]}]}
-targetGroupBindings: {}
