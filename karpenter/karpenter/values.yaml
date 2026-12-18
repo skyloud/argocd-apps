@@ -28,6 +28,7 @@ app:
     # default:
     #   class: "default"
     #   expireAfter: "720h"
+    #   terminationGracePeriod: "24h"
     #   capacityTypes: ["spot", "on-demand"]
     #   architectures: ["amd64", "arm64"]
     #   instanceCategories: ["c", "m", "r"]
