@@ -3,30 +3,8 @@ TargetGroupBinding resources (AWS Load Balancer Controller), same shape as the
 aws-load-balancer-controller chart: each `targetGroupBindings` entry binds a Service to a
 target group created outside the cluster (e.g. a public NLB in front of GitLab). The
 binding lives in the Service's namespace, which may differ from GitLab's (the ingress controller's).
-With `service`, the chart also creates that Service (ClusterIP, for ip targets): for a port the
-pods expose but no existing Service does, e.g. a dedicated ingress controller entrypoint.
 */}}
 {{- range $name, $tgb := .Values.targetGroupBindings }}
-{{- with $tgb.service }}
----
-apiVersion: v1
-kind: Service
-metadata:
-  name: {{ $tgb.serviceRef.name }}
-  namespace: {{ $tgb.namespace | default $.Release.Namespace }}
-  labels:
-    app.kubernetes.io/managed-by: {{ $.Release.Service }}
-    app.kubernetes.io/instance: {{ $.Release.Name }}
-spec:
-  type: ClusterIP
-  selector:
-    {{- required (printf "targetGroupBindings.%s.service.selector is required" $name) .selector | toYaml | nindent 4 }}
-  ports:
-    - name: tcp
-      protocol: TCP
-      port: {{ $tgb.serviceRef.port }}
-      targetPort: {{ .targetPort | default $tgb.serviceRef.port }}
-{{- end }}
 ---
 apiVersion: elbv2.k8s.aws/v1beta1
 kind: TargetGroupBinding
