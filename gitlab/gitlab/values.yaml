@@ -29,4 +29,5 @@ externalSecrets:
 #     targetType: instance          # instance | ip
 #     serviceRef: {name: traefik, port: 80}
 #     networking: {ingress: [{from: [{securityGroup: {groupID: sg-...}}], ports: [{port: 30080}]}]}
+#     service: {selector: {app: traefik}, targetPort: 8001}   # optional: create the Service too (ClusterIP, ip targets)
 targetGroupBindings: {}
