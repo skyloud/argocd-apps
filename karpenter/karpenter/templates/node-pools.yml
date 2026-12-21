@@ -30,6 +30,9 @@ spec:
         kind: EC2NodeClass
         name: {{ printf "%s-node-class" $np.class }}
       expireAfter: {{ default "Never" $np.expireAfter }}
+      {{- with $np.terminationGracePeriod }}
+      terminationGracePeriod: {{ . }}
+      {{- end }}
       requirements:
         {{- $architectures := default (list "amd64") $np.architectures }}
         {{- $capacityTypes := default (list "spot" "on-demand") $np.capacityTypes }}
