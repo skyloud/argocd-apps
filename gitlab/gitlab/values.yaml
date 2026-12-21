@@ -1,0 +1,23 @@
+app:
+  installCertmanager: false
+  nginx-ingress:
+    enabled: false
+  prometheus:
+    install: false
+  gitlab-runner:
+    install: false
+  global:
+    gatewayApi:
+      configureCertmanager: false
+      # Never the bundled Envoy Gateway: routing goes through the cluster's own ingress controller.
+      installEnvoy: false
+
+# ExternalSecrets rendered by this wrapper (templates/external-secrets.yaml).
+externalSecrets:
+  enabled: false
+  secretStoreRef:
+    name: aws-secrets-manager-secret-store
+    kind: ClusterSecretStore
+  refreshInterval: 1h
+  syncWave: "-2"
+  items: []
