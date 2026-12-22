@@ -13,6 +13,9 @@ app:
 logs:
   enabled: false
   alloy:
+    # The loki.write WAL is an experimental Alloy feature: without this level,
+    # Alloy rejects the config at startup and the DaemonSet crash-loops.
+    stabilityLevel: experimental
     mounts:
       dockercontainers: true
       varlog: true
@@ -20,6 +23,9 @@ logs:
     enabled: true
   controller:
     type: daemonset
+    # One logs pod must run on every node, including full ones: let it
+    # preempt lower-priority pods instead of staying Pending.
+    priorityClassName: system-node-critical
     nodeSelector: {}
     tolerations: []
 
