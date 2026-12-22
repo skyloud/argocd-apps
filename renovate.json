@@ -6,6 +6,7 @@
     ":ignoreUnstable"
   ],
   "semanticCommits": "enabled",
+  "abandonmentThreshold": "6 months",
   "ignorePaths": [
     ".claude/**"
   ],

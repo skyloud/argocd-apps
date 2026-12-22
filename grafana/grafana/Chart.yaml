@@ -5,5 +5,5 @@ type: application
 dependencies:
   - name: grafana
     version: ~10.5.15
-    repository: "https://grafana.github.io/helm-charts"
+    repository: "https://grafana-community.github.io/helm-charts"
     alias: app
