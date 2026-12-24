@@ -4,6 +4,26 @@ app:
     mounts:
       dockercontainers: true
       varlog: true
+  # Alloy chart 1.16 dropped nodes/proxy from its default ClusterRole, while
+  # cAdvisor and kubelet are scraped through the API server proxy
+  # (/api/v1/nodes/<node>/proxy/metrics...): the 1.16 defaults plus nodes/proxy.
+  # Helm replaces lists, so the full list is repeated here.
+  rbac:
+    clusterRules:
+      - apiGroups: [""]
+        resources: ["nodes"]
+        verbs: ["get", "list", "watch"]
+      - apiGroups: [""]
+        resources: ["nodes/pods"]
+        verbs: ["get", "list", "watch"]
+      - apiGroups: [""]
+        resources: ["nodes/metrics"]
+        verbs: ["get", "list", "watch"]
+      - apiGroups: [""]
+        resources: ["nodes/proxy"]
+        verbs: ["get", "list", "watch"]
+      - nonResourceURLs: ["/metrics"]
+        verbs: ["get"]
   serviceMonitor:
     enabled: true
   controller:
@@ -39,6 +59,23 @@ metrics:
     mounts:
       dockercontainers: false
       varlog: false
+  # Same as app.rbac: this release scrapes cAdvisor and kubelet.
+  rbac:
+    clusterRules:
+      - apiGroups: [""]
+        resources: ["nodes"]
+        verbs: ["get", "list", "watch"]
+      - apiGroups: [""]
+        resources: ["nodes/pods"]
+        verbs: ["get", "list", "watch"]
+      - apiGroups: [""]
+        resources: ["nodes/metrics"]
+        verbs: ["get", "list", "watch"]
+      - apiGroups: [""]
+        resources: ["nodes/proxy"]
+        verbs: ["get", "list", "watch"]
+      - nonResourceURLs: ["/metrics"]
+        verbs: ["get"]
   serviceMonitor:
     enabled: true
   controller:
