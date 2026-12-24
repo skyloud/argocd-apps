@@ -103,6 +103,18 @@
       "groupSlug": "all-minor-patch",
       "automerge": true,
       "automergeType": "branch"
+    },
+    {
+      "description": "The cloud-provider-osc minor follows the cluster's Kubernetes minor: a minor gets its own PR, merged by hand, instead of joining the automerged group",
+      "matchPackageNames": [
+        "outscale/cloud-provider-osc"
+      ],
+      "matchUpdateTypes": [
+        "minor"
+      ],
+      "groupName": "cloud-provider-osc",
+      "groupSlug": "cloud-provider-osc",
+      "automerge": false
     }
   ]
 }
