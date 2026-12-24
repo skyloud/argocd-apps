@@ -1,0 +1,12 @@
+app:
+  # The chart leaves the tag empty. Its minor must match the cluster's Kubernetes minor.
+  image:
+    repository: outscale/cloud-provider-osc
+    tag: v1.36.10
+
+  # Above 2, the controller logs the VMs' user-data, which can hold node secrets
+  # (a Talos machine configuration and its keys).
+  verbose: 2
+
+  # Secret with access_key and secret_key, created next to the Application.
+  oscSecretName: osc-secret
