@@ -5,6 +5,6 @@ type: application
 
 dependencies:
   - name: gitlab-runner
-    version: ~0.86.0
+    version: ~0.96.0
     repository: "https://charts.gitlab.io"
     alias: app
