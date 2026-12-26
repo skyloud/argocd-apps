@@ -4,6 +4,6 @@ version: 10.1.2
 type: application
 dependencies:
   - name: grafana
-    version: ~15.5.2
+    version: ~15.6.0
     repository: "https://grafana-community.github.io/helm-charts"
     alias: app
