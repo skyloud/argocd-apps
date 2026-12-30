@@ -1,0 +1,4 @@
+{{- if not (has .Values.channel (list "standard" "experimental")) }}
+{{- fail (printf "channel must be standard or experimental, got %q" .Values.channel) }}
+{{- end }}
+{{ .Files.Get (printf "files/%s-install.yaml" .Values.channel) }}

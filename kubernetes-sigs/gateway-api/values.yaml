@@ -1,13 +1,19 @@
-# Gateway API standard-install.yaml, vendored from the release matching appVersion.
-# Standard channel: Traefik 3.7 needs nothing from experimental (TLSRoute is read at v1; TCPRoute
-# at v1alpha2 only with the provider's experimentalChannel, which must then stay OFF: with standard
-# CRDs and experimentalChannel on, Traefik's Gateway provider never starts, silently).
-# For raw TCP, use Traefik's IngressRouteTCP; Traefik 3.8 reads TCPRoute at v1 (standard).
+# Gateway API CRDs, vendored from the release matching appVersion (files/<channel>-install.yaml).
+#
+# channel: standard (default) or experimental.
+# - standard: Traefik 3.7 needs nothing from experimental (TLSRoute is read at v1; TCPRoute
+#   at v1alpha2 only with the provider's experimentalChannel, which must then stay OFF: with standard
+#   CRDs and experimentalChannel on, Traefik's Gateway provider never starts, silently).
+#   For raw TCP, use Traefik's IngressRouteTCP; Traefik 3.8 reads TCPRoute at v1 (standard).
+# - experimental: for clusters already on the experimental CRDs. Going to standard from there
+#   fails on the CRDs whose stored versions standard no longer serves (e.g. TLSRoute v1alpha3),
+#   so these clusters move to v1.6.x experimental first (served v1 + the old alpha versions).
 # v1.6.x is what Traefik 3.7.18+ targets; v1.7.0 is only required from Traefik 3.8.
-# The bundle includes the safe-upgrades ValidatingAdmissionPolicy (since v1.5): it blocks
-# installing experimental CRDs over these standard ones, and any downgrade below v1.5.
-# Nothing to configure. The ArgoCD Application needs:
+# Both bundles include the safe-upgrades ValidatingAdmissionPolicy (since v1.5): it blocks
+# installing experimental CRDs over standard ones, and any downgrade below v1.5.
+# The ArgoCD Application needs:
 # - syncOptions: [ServerSideApply=true]: the CRDs exceed the 256KB last-applied-configuration
 #   annotation of client-side apply.
 # - annotation argocd.argoproj.io/compare-options: ServerSideDiff=true: without it, some CRDs
 #   stay OutOfSync after a successful sync (fields defaulted by the API server).
+channel: standard
