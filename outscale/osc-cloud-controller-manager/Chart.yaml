@@ -1,0 +1,13 @@
+apiVersion: v2
+name: osc-cloud-controller-manager
+description: Outscale cloud controller manager
+# Not the published version: the release workflow sets it from the <org>/<name>-x.y.z tags
+# (git-cliff + conventional commits, see .github/workflows/release.yml).
+version: 0.1.0
+type: application
+
+dependencies:
+  - name: osc-cloud-controller-manager
+    version: 0.8.0
+    repository: oci://registry-1.docker.io/outscalehelm
+    alias: app

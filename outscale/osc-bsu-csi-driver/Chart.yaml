@@ -1,0 +1,13 @@
+apiVersion: v2
+name: osc-bsu-csi-driver
+description: Outscale BSU CSI driver, with a default StorageClass
+# Not the published version: the release workflow sets it from the <org>/<name>-x.y.z tags
+# (git-cliff + conventional commits, see .github/workflows/release.yml).
+version: 0.1.0
+type: application
+
+dependencies:
+  - name: osc-bsu-csi-driver
+    version: 2.3.3
+    repository: oci://registry-1.docker.io/outscalehelm
+    alias: app

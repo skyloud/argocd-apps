@@ -1,0 +1,14 @@
+app:
+  cloud:
+    # Set per cluster, e.g. eu-west-2.
+    region: ""
+    # Secret with access_key and secret_key, created next to the Application.
+    credentials:
+      secretName: osc-csi-bsu
+
+storageClass:
+  enabled: true
+  name: bsu-gp2
+  default: true
+  # standard, gp2 or io1
+  type: gp2
