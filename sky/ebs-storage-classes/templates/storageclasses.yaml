@@ -1,0 +1,29 @@
+{{- $defaults := list }}
+{{- range $name, $c := $.Values.storageClasses }}
+{{- if $c.default }}{{ $defaults = append $defaults $name }}{{ end }}
+---
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "ebs-storage-classes.labels" $ | nindent 4 }}
+  annotations:
+    storageclass.kubernetes.io/is-default-class: {{ $c.default | default false | quote }}
+    {{- /* parameters are immutable: delete and recreate the class instead of failing the sync */}}
+    argocd.argoproj.io/sync-options: Force=true,Replace=true
+provisioner: ebs.csi.aws.com
+parameters:
+  {{- range $k, $v := $c.parameters }}
+  {{ $k }}: {{ $v | toString | quote }}
+  {{- end }}
+  {{- range $i, $k := keys ($c.tags | default dict) | sortAlpha }}
+  tagSpecification_{{ add1 $i }}: {{ printf "%s=%s" $k (index $c.tags $k) | quote }}
+  {{- end }}
+reclaimPolicy: {{ $c.reclaimPolicy | default "Delete" }}
+volumeBindingMode: {{ $c.volumeBindingMode | default "WaitForFirstConsumer" }}
+allowVolumeExpansion: {{ ternary $c.allowVolumeExpansion true (hasKey $c "allowVolumeExpansion") }}
+{{- end }}
+{{- if gt (len $defaults) 1 }}
+{{- fail (printf "only one storage class can be the default, got: %s" (join ", " $defaults)) }}
+{{- end }}
