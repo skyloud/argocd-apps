@@ -1,0 +1,5 @@
+apiVersion: v2
+name: ebs-storage-classes
+description: StorageClasses for the AWS EBS CSI driver, with optional KMS keys and tags on the volumes
+type: application
+version: 0.1.0

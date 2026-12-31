@@ -1,0 +1,22 @@
+# Each entry renders a StorageClass for the EBS CSI driver (ebs.csi.aws.com).
+# parameters are passed to the driver as is (type, encrypted, kmsKeyId, iops, throughput, ...):
+# https://github.com/kubernetes-sigs/aws-ebs-csi-driver/blob/master/docs/parameters.md
+# tags are put on every volume of the class (tagSpecification_N).
+# StorageClass parameters can't be changed in place: a changed class is deleted and recreated,
+# which leaves existing volumes untouched.
+storageClasses: {}
+  # gp3:
+  #   default: true
+  #   parameters:
+  #     type: gp3
+  #     encrypted: "true"
+  # gp3-dscp:
+  #   parameters:
+  #     type: gp3
+  #     encrypted: "true"
+  #     kmsKeyId: arn:aws:kms:eu-west-3:111111111111:key/11111111-1111-1111-1111-111111111111
+  #   tags:
+  #     data-classification: dscp
+  #   reclaimPolicy: Retain
+  #   volumeBindingMode: WaitForFirstConsumer
+  #   allowVolumeExpansion: true

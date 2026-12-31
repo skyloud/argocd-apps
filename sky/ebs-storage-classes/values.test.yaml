@@ -1,0 +1,17 @@
+storageClasses:
+  gp3:
+    default: true
+    parameters:
+      type: gp3
+      encrypted: true
+  gp3-dscp:
+    parameters:
+      type: gp3
+      encrypted: "true"
+      kmsKeyId: arn:aws:kms:eu-west-3:111111111111:key/11111111-1111-1111-1111-111111111111
+      iops: 3000
+    tags:
+      data-classification: dscp
+      team: data
+    reclaimPolicy: Retain
+    allowVolumeExpansion: false
