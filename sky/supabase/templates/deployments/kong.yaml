@@ -249,6 +249,36 @@ data:
               allow:
                 - admin
                 - anon
+      # The only Realtime HTTP endpoint clients call (supabase-js `httpSend`, or
+      # `send` before the channel is joined).
+      - name: realtime-v1-broadcast
+        url: http://{{ include "supabase.svcFullname" (dict "root" $ "svc" "realtime") }}:{{ .Values.realtime.service.port }}/api/broadcast
+        protocol: http
+        routes:
+          - name: realtime-v1-broadcast
+            strip_path: true
+            paths:
+              - /realtime/v1/api/broadcast
+        plugins:
+          - name: cors
+          - name: key-auth
+            config:
+              hide_credentials: false
+          - name: request-transformer
+            config:
+              add:
+                headers:
+                  - "Authorization: ${LUA_AUTH_EXPR}"
+              replace:
+                headers:
+                  - "Authorization: ${LUA_AUTH_EXPR}"
+          - name: acl
+            config:
+              hide_groups_header: true
+              allow:
+                - admin
+                - anon
+      # The rest of Realtime's /api is server-side only: service_role.
       - name: realtime-v1-rest
         url: http://{{ include "supabase.svcFullname" (dict "root" $ "svc" "realtime") }}:{{ .Values.realtime.service.port }}/api
         protocol: http
@@ -275,9 +305,25 @@ data:
               hide_groups_header: true
               allow:
                 - admin
-                - anon
     {{- end }}
     {{- if .Values.storage.enabled }}
+      # Prometheus metrics: scrape the Service in-cluster; service_role via Kong.
+      - name: storage-v1-metrics
+        url: http://{{ include "supabase.svcFullname" (dict "root" $ "svc" "storage") }}:{{ .Values.storage.service.port }}/metrics
+        routes:
+          - name: storage-v1-metrics
+            strip_path: true
+            paths:
+              - /storage/v1/metrics
+        plugins:
+          - name: key-auth
+            config:
+              hide_credentials: false
+          - name: acl
+            config:
+              hide_groups_header: true
+              allow:
+                - admin
       - name: storage-v1
         url: http://{{ include "supabase.svcFullname" (dict "root" $ "svc" "storage") }}:{{ .Values.storage.service.port }}/
         read_timeout: {{ $storageTimeout }}
