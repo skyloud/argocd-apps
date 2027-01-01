@@ -5,6 +5,6 @@ type: application
 
 dependencies:
   - name: gitlab
-    version: ~10.5.11
+    version: ~10.7.0
     repository: "https://charts.gitlab.io"
     alias: app

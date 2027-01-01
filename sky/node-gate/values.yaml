@@ -2,7 +2,7 @@ image:
   # https://hub.docker.com/r/alpine/k8s/tags — tag = kubectl version (match control plane minor)
   # Latest: 1.36.2 | for 1.35 clusters use 1.35.6
   repository: alpine/k8s
-  tag: "1.36.2"
+  tag: "1.38.0"
   digest: ""
   pullPolicy: IfNotPresent
 
