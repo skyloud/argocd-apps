@@ -5,6 +5,6 @@ type: application
 
 dependencies:
   - name: sonarqube
-    version: ~2025.6.1
+    version: ~2026.6.1001
     repository: "https://SonarSource.github.io/helm-chart-sonarqube"
     alias: app
